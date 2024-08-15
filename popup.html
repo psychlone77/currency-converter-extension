@@ -1,36 +1,40 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      width: 200px;
-      padding: 10px;
-    }
-  </style>
+  <link rel="stylesheet" type="text/css" href="popup.css">
 </head>
 <body>
-  <h3>Currency Converter</h3>
-  <label for="currency">Target Currency:</label>
-  <select id="currency">
-    <option value="USD">USD</option>
-    <option value="EUR">EUR</option>
-    <option value="GBP">GBP</option>
-  </select>
-  <button id="save">Save</button>
+  <div class="heading">Currency Converter</div>
+  <label class="switch">
+    <input id="switch" type="checkbox">
+    <span class="slider round"></span>
+  </label>
+  <div class="target-currency">
+    <label for="target-currency">Target Currency:</label>
+    <select id="target-currency">
+      <option value="USD">USD</option>
+      <option value="EUR">EUR</option>
+      <option value="GBP">GBP</option>
+      <option value="LKR">LKR</option>
+    </select>
+  </div>
 
-  <!-- <script>
-    // Load the user's preferred currency from storage
-    chrome.storage.sync.get('targetCurrency', ({ targetCurrency }) => {
-      document.getElementById('currency').value = targetCurrency;
-    });
+  <div class="initial-currency">
+    <label for="initial-currency">Initial Currency:</label>
+    <select id="initial-currency">
+      <option value="USD">USD</option>
+      <option value="EUR">EUR</option>
+      <option value="GBP">GBP</option>
+      <option value="LKR">LKR</option>
+    </select>
+  </div>
+  <div class="initial-currency-prefix">
+    <label for="initial-currency-prefix">Initial Currency Prefix:</label>
+    <input type="text" id="initial-currency-prefix" placeholder="Enter prefix">
+  </div>
 
-    // Save the user's preferred currency to storage
-    document.getElementById('save').addEventListener('click', () => {
-      const targetCurrency = document.getElementById('currency').value;
-      chrome.storage.sync.set({ targetCurrency });
-      alert('Currency preference saved!');
-    });
-  </script> -->
+  <button class="button" id="button-save">Save</button>
+
+  <script src="/scripts/popup.js"></script>
 </body>
 </html>

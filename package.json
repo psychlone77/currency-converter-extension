@@ -1,0 +1,14 @@
+{
+  "name": "chrome-extension",
+  "version": "1.0.0",
+  "description": "This sample demonstrates how to run scripts on any Chrome extension and Chrome Web Store documentation page using an extension called _Reading Time_.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chrome-types": "^0.1.297"
+  }
+}

@@ -1,0 +1,38 @@
+// popup.js
+
+// Load the user's preferred currency from storage
+chrome.storage.sync.get("targetCurrency", ({ targetCurrency }) => {
+    document.getElementById("target-currency").value = targetCurrency;
+});
+
+chrome.storage.local.get("initialCurrency", ({ initialCurrency }) => {
+    document.getElementById("initial-currency").value = initialCurrency;
+});
+
+chrome.storage.local.get("initialCurrencyPrefix", ({ initialCurrencyPrefix }) => {
+    document.getElementById("initial-currency-prefix").value = initialCurrencyPrefix;
+});
+
+chrome.storage.local.get("extensionEnabled", ({ extensionEnabled }) => {
+    document.getElementById("switch").checked = extensionEnabled;
+});
+
+document.getElementById("switch")?.addEventListener("change", (event) => {
+    if (event.target.checked){
+        chrome.storage.local.set({ extensionEnabled: true });
+    }
+    else{
+        chrome.storage.local.set({ extensionEnabled: false });
+    }
+});
+
+// Save the user's preferred currency to storage
+document.getElementById("button-save")?.addEventListener("click", () => {
+    const targetCurrency = document.getElementById("target-currency").value;
+    const initialCurrency = document.getElementById("initial-currency").value;
+    const initialCurrencyPrefix = document.getElementById("initial-currency-prefix").value;
+    chrome.storage.sync.set({ targetCurrency });
+    chrome.storage.local.set({ initialCurrency });
+    chrome.storage.local.set({ initialCurrencyPrefix });
+    chrome.tabs.reload();
+});
