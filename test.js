@@ -5,3 +5,8 @@
 // console.log(parseFloat(7050.7.toFixed(2)).toLocaleString('en-US', {maximumFractionDigits: 2, minimumFractionDigits: 2}));
 const text = "The price is Rs.7,050.70".replace("Rs.", "").replace(/[^0-9.]/g, "");
 console.log(text);
+const givenDate = new Date("2024-08-14T08:03:20.014000+00:00")
+const currentDate = new Date();
+const differenceInMilliseconds = currentDate - givenDate;
+const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60);
+console.log(differenceInHours);
