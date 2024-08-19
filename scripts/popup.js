@@ -1,6 +1,22 @@
 // popup.js
 
 // Load the user's preferred currency from storage
+chrome.storage.sync.get("cdnResponse", ({ cdnResponse }) => {
+    const currencies = cdnResponse ? Object.keys(cdnResponse.rates) : ["USD"];
+    function populateCurrencyDropdown(selectElementId, currencies) {
+        const selectElement = document.getElementById(selectElementId);
+        currencies.forEach((currency) => {
+            const option = document.createElement("option");
+            option.value = currency;
+            option.textContent = currency;
+            selectElement.appendChild(option);
+        });
+    }
+
+    populateCurrencyDropdown("initial-currency", currencies);
+    populateCurrencyDropdown("target-currency", currencies);
+});
+
 chrome.storage.sync.get("targetCurrency", ({ targetCurrency }) => {
     document.getElementById("target-currency").value = targetCurrency;
 });
@@ -18,10 +34,9 @@ chrome.storage.local.get("extensionEnabled", ({ extensionEnabled }) => {
 });
 
 document.getElementById("switch")?.addEventListener("change", (event) => {
-    if (event.target.checked){
+    if (event.target.checked) {
         chrome.storage.local.set({ extensionEnabled: true });
-    }
-    else{
+    } else {
         chrome.storage.local.set({ extensionEnabled: false });
     }
 });
