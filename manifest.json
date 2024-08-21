@@ -27,8 +27,9 @@
   },
   "content_scripts": [
     {
-      "js": ["scripts/content.js", "scripts/popup.js"],
-      "matches": ["<all_urls>"]
+      "js": ["scripts/content.js", "scripts/popup.js", "scripts/helper.js"],
+      "matches": ["<all_urls>"],
+      "type": "module"
     }
   ]
 }
