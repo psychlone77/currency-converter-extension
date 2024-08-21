@@ -23,7 +23,7 @@ async function fetchExchangeRates() {
         const timeDifference = new Date() - new Date(cdnResponse.lastupdate);
         const differenceInHours = timeDifference / (1000 * 60 * 60);
         console.log("Difference in hours", differenceInHours);
-        if (differenceInHours > 8) {
+        if (differenceInHours > 1) {
             console.log("Fetching exchange rates");
             return fetchAndSetExchangeRatesFromAPI();
         } else {
