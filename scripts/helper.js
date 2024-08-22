@@ -27,7 +27,7 @@ function replaceTextContent(node, currencyOptions, count) {
     }
     if (node.nodeType === Node.TEXT_NODE) {
         node.nodeValue = node.nodeValue.replace(currencyOptions.currencyRegex, (match) => {
-            console.log("Match", match, currencyOptions.initialCurrencyPrefix);
+            console.log("Match", match, currencyOptions.currencyRegex, currencyOptions.initialCurrencyPrefix);
             return formatCurrencyText(match, currencyOptions);
         });
     }
