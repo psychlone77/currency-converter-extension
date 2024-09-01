@@ -1,11 +1,34 @@
-chrome.runtime.onInstalled.addListener(() => {
-    chrome.storage.sync.set({ targetCurrency: "LKR" }, () => {
+chrome.runtime.onInstalled.addListener(async() => {
+    await chrome.storage.sync.set({ targetCurrency: "LKR" }, () => {
         console.log("Default currency is set to LKR");
     });
+    await chrome.storage.sync.set({cdnResponse: null});
     fetchExchangeRates();
-    chrome.storage.local.set({ initialCurrency: "USD" });
-    chrome.storage.local.set({ initialCurrencyPrefix: "" });
-    chrome.storage.local.set({ extensionEnabled: true });
+    await chrome.storage.local.set({ initialCurrency: "USD" });
+    await chrome.storage.local.set({ initialCurrencyPrefix: "" });
+    await chrome.storage.local.set({ extensionEnabled: true });
+});
+
+chrome.storage.onChanged.addListener(async (changes, area) => {
+    console.log("Storage change detected:", changes, area);
+    if (area === "local" && changes.extensionEnabled) {
+        console.log("Extension enabled state changed:", changes.extensionEnabled.newValue);
+        const message = {
+            type: 'extensionToggle',
+            enabled: changes.extensionEnabled.newValue
+        };
+        try {
+            const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+            if (tab) {
+                const response = await chrome.tabs.sendMessage(tab.id, message);
+                console.log("Response from content.js", response);
+            } else {
+                console.error("No active tab found");
+            }
+        } catch (error) {
+            console.error("Error sending message to tab:", error);
+        }
+    }
 });
 
 async function fetchAndSetExchangeRatesFromAPI() {
@@ -18,8 +41,8 @@ async function fetchAndSetExchangeRatesFromAPI() {
 
 async function fetchExchangeRates() {
     const { cdnResponse } = await chrome.storage.sync.get("cdnResponse");
-    console.log("CDN response", cdnResponse, !!cdnResponse, !!cdnResponse.rates);
-    if (!!cdnResponse && !!cdnResponse.rates) {
+    console.log("CDN response", cdnResponse, !!cdnResponse);
+    if (!!cdnResponse && !!cdnResponse?.rates) {
         const timeDifference = new Date() - new Date(cdnResponse.lastupdate);
         const differenceInHours = timeDifference / (1000 * 60 * 60);
         console.log("Difference in hours", differenceInHours);

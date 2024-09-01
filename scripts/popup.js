@@ -33,21 +33,24 @@ chrome.storage.local.get("extensionEnabled", ({ extensionEnabled }) => {
     document.getElementById("switch").checked = extensionEnabled;
 });
 
-document.getElementById("switch")?.addEventListener("change", (event) => {
+document.getElementById("switch")?.addEventListener("change", async(event) => {
+    console.log("Switch", event.target.checked);
     if (event.target.checked) {
-        chrome.storage.local.set({ extensionEnabled: true });
+        await chrome.storage.local.set({ extensionEnabled: true });
     } else {
-        chrome.storage.local.set({ extensionEnabled: false });
+        await chrome.storage.local.set({ extensionEnabled: false });
     }
 });
 
 // Save the user's preferred currency to storage
-document.getElementById("button-save")?.addEventListener("click", () => {
+document.getElementById("button-save")?.addEventListener("click", async() => {
     const targetCurrency = document.getElementById("target-currency").value;
     const initialCurrency = document.getElementById("initial-currency").value;
     const initialCurrencyPrefix = document.getElementById("initial-currency-prefix").value;
-    chrome.storage.sync.set({ targetCurrency });
-    chrome.storage.local.set({ initialCurrency });
-    chrome.storage.local.set({ initialCurrencyPrefix });
+    await chrome.storage.sync.set({ targetCurrency });
+    await chrome.storage.local.set({ initialCurrency });
+    await chrome.storage.local.set({ initialCurrencyPrefix });
     chrome.tabs.reload();
 });
+
+let search = document.getElementById("tc-input")

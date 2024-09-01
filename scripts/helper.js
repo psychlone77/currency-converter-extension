@@ -1,3 +1,5 @@
+const originalValues = new Map();
+
 function escapeRegExp(stringToGoIntoTheRegex) {
     return stringToGoIntoTheRegex.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 }
@@ -28,7 +30,19 @@ function replaceTextContent(node, currencyOptions, count) {
     if (node.nodeType === Node.TEXT_NODE) {
         node.nodeValue = node.nodeValue.replace(currencyOptions.currencyRegex, (match) => {
             console.log("Match", match, currencyOptions.currencyRegex, currencyOptions.initialCurrencyPrefix);
+            if (!originalValues.has(node)) {
+                originalValues.set(node, match);
+            }
             return formatCurrencyText(match, currencyOptions);
         });
     }
+}
+
+function revertChanges() {
+    console.log("Reverting changes");
+    console.log("Original values", originalValues);
+    originalValues.forEach((text, node) => {
+        node.nodeValue = node.nodeValue.replace(/🞸[A-Z]{3} [0-9]+(?:,[0-9]{1,3})*.?[0-9]*/, text);
+    });
+    originalValues.clear();
 }
