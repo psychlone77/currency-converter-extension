@@ -1,105 +1,89 @@
 body {
-    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif, sans-serif;
-    width: 300px;
-    font-size: medium;
-    display: grid;
-  }
-  .heading {
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 10px;
-    background-color: yellow;
-    padding: 5px;
-    text-align: center;
-  }
-  .button {
-    background-color: #4CAF50;
-    border: none;
-    color: white;
-    padding: 10px 20px;
-    text-align: center;
-    text-decoration: none;
-    display: grid;
-    font-size: 16px;
-    margin: 4px 2px;
-    cursor: pointer;
-    border-radius: 5px;
-  }
-  .target-currency {
-    display: flex;
-    gap: 2px;
-    margin-bottom: 10px;
-  }
-  .initial-currency {
-    display: flex;
-    gap: 2px;
-    margin-bottom: 10px;
-  }
-  .initial-currency-prefix {
-    display: flex;
-    gap: 2px;
-    margin-bottom: 10px;
-  }
+  font-family: 'Urbanist', sans-serif;
+  font-weight: 600;
+  width: 350px;
+  font-size: medium;
+  display: grid;
+  padding: 20px;
+  gap: 20px;
+  /* border: #FFFFFF 3px solid; */
+  border-radius: 5px;
+  /* background-color: #610DE3; */
+  background: linear-gradient(146deg, rgb(79, 34, 177) 0%, rgb(50, 83, 144) 50%, rgb(14, 23, 92) 100%);
+  color: white;
+}
 
-  /* The switch - the box around the slider */
-.switch {
-    position: relative;
-    display: inline-block;
-    width: 30px;
-    height: 17px;
-  }
-  
-  /* Hide default HTML checkbox */
-  .switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-  
-  /* The slider */
-  .slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #ccc;
-    -webkit-transition: .4s;
-    transition: .4s;
-  }
-  
-  .slider:before {
-    position: absolute;
-    content: "";
-    height: 13px;
-    width: 13px;
-    left: 2px;
-    bottom: 2px;
-    background-color: white;
-    -webkit-transition: .4s;
-    transition: .4s;
-  }
-  
-  input:checked + .slider {
-    background-color: #2196F3;
-  }
-  
-  input:focus + .slider {
-    box-shadow: 0 0 1px #2196F3;
-  }
-  
-  input:checked + .slider:before {
-    -webkit-transform: translateX(13px);
-    -ms-transform: translateX(13px);
-    transform: translateX(13px);
-  }
-  
-  /* Rounded sliders */
-  .slider.round {
-    border-radius: 34px;
-  }
-  
-  .slider.round:before {
-    border-radius: 50%;
-  }  
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-check {
+  margin-bottom: 0;
+}
+
+.heading {
+  font-family: "Tomorrow", sans-serif;
+  font-weight: 600;
+  font-style: normal;
+  font-size: 25px;
+  font-weight: bold;
+  color: white;
+  /* text-decoration: underline; */
+  /* margin-bottom: 10px; */
+  padding: 10px;
+  text-align: center;
+  border-radius: 5px;
+}
+
+.form-select:focus {
+  border-color: #FF5959;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.form-check-input:focus {
+  border-color: #FF5959;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.form-check-input:checked {
+  background-color: #FF5959;
+    border-color: #FFFFFF;
+}
+
+.button {
+  justify-self: center;
+  width: 100px;
+  background-color: #FF5959;
+  border: 3px solid #FFFFFF;
+  border-radius: 20px;
+  color: white;
+  padding: 5px 10px;
+  text-align: center;
+  display: inline-block;
+  font-family: "Tomorrow", sans-serif;
+  font-weight: 600;
+  font-style: normal;
+  font-size: 1rem;
+  font-weight: bold;
+  margin: 4px 2px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.button:hover {
+  background-color: #FFFFFF;
+  color: #FF5959;
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.5);
+  transform: scale(1.05);
+}
+
+.target-currency,
+.initial-currency,
+.initial-currency-prefix {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
