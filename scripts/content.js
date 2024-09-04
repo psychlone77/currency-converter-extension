@@ -48,7 +48,7 @@ function startExtension() {
             tempString = escapeRegExp(initialCurrencySymbol);
         }
 
-        const currencyRegex = new RegExp(`${tempString}\\s?[0-9]+(?:,[0-9]{1,3})*.?[0-9]*`, "g"); // Create regex dynamically
+        const currencyRegex = new RegExp(`${tempString}\\s?[0-9]+(?:,[0-9]{1,3})*.?[0-9]*|[0-9]+(?:,[0-9]{1,3})*.?[0-9]*\\s?${tempString}`, "g"); // Create regex dynamically
         console.log("Currency regex", currencyRegex);
         const currencyOptions = {
             exchangeRate,
@@ -69,12 +69,12 @@ function startExtension() {
         intervalId = setInterval(resetMutationCount, 1000);
         globalTimer = intervalId;
 
+        let delay = 10;
         const observer = new MutationObserver((mutationList, observer) => {
             clearTimeout(timeout);
             console.log("Mutation", mutationList);
             mutationCount += mutationList.length;
-            let delay = 10;
-            if (mutationCount > 1000) {
+            if (mutationCount > 10000) {
                 delay = 1000;
                 clearInterval(intervalId);
                 console.log("Mutation count exceeded 1000");
