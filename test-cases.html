@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Browser Extension Test Cases</title>
+</head>
+<body>
+    <h1>Basic Text Replacement</h1>
+    <p>This is a simple paragraph with the word "$" in it.</p>
+    <p>The price of the item is $ 25.00.</p>
+
+    <h1>Currency in Different Elements</h1>
+    <div class="price">
+        <span>$</span>
+        <span>25</span>
+        <span>.</span>
+        <span>00</span>
+    </div>
+
+    <h1>Nested Elements</h1>
+    <div>
+        <p>The total amount is <span class="currency">$</span> <span class="amount">100.00</span>.</p>
+    </div>
+
+    <h1>Dynamic Content</h1>
+    <button onclick="updatePrice()">Update Price</button>
+    <p id="dynamic-price"></p>
+
+    <h1>Currency Formats</h1>
+    <p>EUR 12,50</p>
+    <p>GBP £30.99</p>
+    <p>JPY ¥10,000</p>
+
+    <h1>Special Characters</h1>
+    <p>The price is $ $25.00.</p>
+    <p>The currency code is $.</p>
+
+    <h1>Edge Cases</h1>
+    <p>$ 0.00</p>
+    <p>$ -25.00</p>
+    <p>$ 1234567890.1234567890</p>
+
+    <script>
+        function updatePrice() {
+            const priceElement = document.getElementById("dynamic-price");
+            priceElement.textContent = "$ 50.00";
+        }
+    </script>
+</body>
+</html>

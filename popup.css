@@ -5,7 +5,7 @@ body {
   font-size: medium;
   display: grid;
   padding: 20px;
-  gap: 20px;
+  gap: 10px;
   /* border: #FFFFFF 3px solid; */
   border-radius: 5px;
   /* background-color: #610DE3; */
@@ -36,7 +36,9 @@ body {
   text-align: center;
   border-radius: 5px;
 }
-
+.form-control{
+  border: 0;
+}
 .form-select:focus {
   border-color: #FF5959;
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
@@ -49,7 +51,7 @@ body {
 
 .form-check-input:checked {
   background-color: #FF5959;
-    border-color: #FFFFFF;
+    border-color: 0;
 }
 
 .button {
@@ -85,5 +87,64 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
+}
+
+.input-group{
+  border-radius: 5px;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  background-color: white;
+  border: 1px solid #ccc;
+  z-index: 1000;
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 40px;
+}
+
+.dropdown-menu.show {
+  display: block;
+}
+
+.dropdown-item {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: #f1f1f1;
+}
+
+.currency-name {
+  pointer-events: none;
+  font-size: 0.8em;
+  color: grey;
+}
+
+.dropdown-button{
+  height: 100%;
+  width: 40px;
+  background-color: white;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+  border: 0;
+  border-left: 1px solid #ccc;
+  padding: 5px;
+  transition: 0.1s ease-in;
+}
+
+.dropdown-button:hover {
+  background-color: #FF5959;
+  color: white;
+}
+
+.input-group-append {
+  position: relative;
+  height: 100%;
+  display: flex;
+  gap: 5px;
 }
