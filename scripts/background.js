@@ -3,6 +3,8 @@ chrome.runtime.onInstalled.addListener(async() => {
         console.log("Default currency is set to LKR");
     });
     await chrome.storage.sync.set({cdnResponse: null});
+    await chrome.storage.sync.set({currenciesJSON: null});
+    fetchCurrenciesJSON();
     fetchExchangeRates();
     await chrome.storage.local.set({ initialCurrency: "USD" });
     await chrome.storage.local.set({ initialCurrencyPrefix: "" });
@@ -30,6 +32,13 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
         }
     }
 });
+
+async function fetchCurrenciesJSON() {
+    const response = await fetch("https://openexchangerates.org/api/currencies.json?show_alternative=1");
+    const data = await response.json();
+    console.log("Fetched currencies", data);
+    chrome.storage.sync.set({ currenciesJSON: data });
+}
 
 async function fetchAndSetExchangeRatesFromAPI() {
     const response = await fetch("https://cdn.moneyconvert.net/api/latest.json");
