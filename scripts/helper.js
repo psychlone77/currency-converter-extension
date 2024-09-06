@@ -33,36 +33,36 @@ function replaceTextContent(node, currencyOptions, count) {
         if (isExcluded(node)) {
             return;
         }
-
+        node.childNodes.forEach((child) => {
+            replaceTextContent(child, currencyOptions, count + 1);
+        });
         // Identify currency elements based on class or other criteria
         // if (isCurrencyElement(node)) {
         //     console.log("Currency element found", node);
         //     // Gather text from child elements
         //     let combinedText = "";
         //     node.childNodes.forEach((child) => {
-        //         combinedText += child.textContent.trim();
+        //         if (child.nodeType === Node.ELEMENT_NODE && child.getAttribute("aria-hidden") !== "true") {
+        //             combinedText += child.textContent.trim();
+        //         }
         //     });
 
         //     console.log("Combined text", combinedText);
 
-        //     // // Replace combined text if it matches the currency regex
-        //     // if (combinedText.match(currencyOptions.currencyRegex)) {
-        //     //     // Replace the text content of the parent node
-        //     //     console.log("Replacing text content");
-        //     //     node.textContent = combinedText.replace(currencyOptions.currencyRegex, (match) => {
-        //     //         if (!originalValues.has(node)) {
-        //     //             originalValues.set(node, match);
-        //     //         }
-        //     //         const convertedText = formatCurrencyText(match, currencyOptions);
-        //     //         console.log("Converted text", convertedText);
-        //     //         // appendConvertedPrice(node, convertedText);
-        //     //         return convertedText; // Keep the original match in the text content
-        //     //     });
-        //     // }
-        // } else {
-            node.childNodes.forEach((child) => {
-                replaceTextContent(child, currencyOptions, count + 1);
-            });
+        //     // Replace combined text if it matches the currency regex
+        //     if (combinedText.match(currencyOptions.currencyRegex)) {
+        //         // Replace the text content of the parent node
+        //         console.log("Replacing text content");
+        //         node.innerText = combinedText.replace(currencyOptions.currencyRegex, (match) => {
+        //             if (!originalValues.has(node)) {
+        //                 originalValues.set(node, match);
+        //             }
+        //             const convertedText = formatCurrencyText(match, currencyOptions);
+        //             console.log("Converted text", convertedText);
+        //             // appendConvertedPrice(node, convertedText);
+        //             return convertedText; // Keep the original match in the text content
+        //         });
+        //     }
         // }
     }
 

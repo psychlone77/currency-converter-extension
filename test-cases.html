@@ -9,7 +9,7 @@
     <p>The price of the item is $ 25.00.</p>
 
     <h1>Currency in Different Elements</h1>
-    <div class="price">
+    <div id="hello" class="price">
         <span>$</span>
         <span>25</span>
         <span>.</span>
@@ -18,7 +18,7 @@
 
     <h1>Nested Elements</h1>
     <div>
-        <p>The total amount is <span class="currency">$</span> <span class="amount">100.00</span>.</p>
+        <p class="currency-price-para">The total amount is <span class="currency">$</span> <span class="amount">100.00</span>.</p>
     </div>
 
     <h1>Dynamic Content</h1>
@@ -41,7 +41,10 @@
 
     <script>
         function updatePrice() {
+            const hello = document.getElementById("hello");
+            console.log(hello.innerText);
             const priceElement = document.getElementById("dynamic-price");
+            console.log(priceElement.innerHTML);
             priceElement.textContent = "$ 50.00";
         }
     </script>
