@@ -1,16 +1,17 @@
 body {
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
-  width: 350px;
+  width: 400px;
   font-size: medium;
+  background: linear-gradient(146deg, rgb(0, 0, 0) 0%, rgb(53, 53, 53) 50%, rgb(0, 0, 0) 100%);
+  /* background: linear-gradient(146deg, rgb(79, 34, 177) 0%, rgb(50, 83, 144) 50%, rgb(14, 23, 92) 100%); */
+  /* border: #FFFFFF 3px solid; */
+  color: white;
+}
+
+.popup-wrapper {
   display: grid;
   padding: 20px;
-  gap: 10px;
-  /* border: #FFFFFF 3px solid; */
-  border-radius: 5px;
-  /* background-color: #610DE3; */
-  background: linear-gradient(146deg, rgb(79, 34, 177) 0%, rgb(50, 83, 144) 50%, rgb(14, 23, 92) 100%);
-  color: white;
 }
 
 .top-header {
@@ -37,6 +38,7 @@ body {
   border-radius: 5px;
 }
 .form-control{
+  height: 35px;
   border: 0;
 }
 .form-select:focus {
@@ -91,7 +93,18 @@ body {
 }
 
 .input-group{
+  height: 100%;
   border-radius: 5px;
+}
+
+.dropdown-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.right-arrow {
+  font: bold 1.5em Arial;
 }
 
 .dropdown-menu {
@@ -100,8 +113,8 @@ body {
   background-color: white;
   border: 1px solid #ccc;
   z-index: 1000;
-  width: 100%;
-  max-height: 300px;
+  width: 150%;
+  max-height: 150px;
   overflow-y: auto;
   margin-top: 40px;
 }
@@ -144,7 +157,5 @@ body {
 
 .input-group-append {
   position: relative;
-  height: 100%;
-  display: flex;
-  gap: 5px;
+  height: 35px;
 }

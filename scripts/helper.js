@@ -23,7 +23,7 @@ function formatCurrencyText(match, currencyOptions) {
     return `🞸${currencyOptions.targetCurrencyPrefix} ${formattedValue}`; // Replace with target currency prefix and converted value
 }
 
-function replaceTextContent(node, currencyOptions, count) {
+function replaceTextContent(node, currencyOptions, count=0) {
     // Prevent long recursion which can slow down the browser
     if (count > 1000) {
         return;

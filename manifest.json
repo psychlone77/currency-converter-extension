@@ -20,7 +20,8 @@
   "permissions": [
     "storage",
     "tabs",
-    "scripting"
+    "scripting",
+    "sidePanel"
   ],
   "background": {
     "service_worker": "scripts/background.js"
@@ -31,5 +32,8 @@
       "matches": ["<all_urls>"],
       "type": "module"
     }
-  ]
+  ],
+  "side_panel": {
+    "default_path": "popup.html"
+  }
 }
