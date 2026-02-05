@@ -1,39 +1,43 @@
 {
-  "manifest_version": 3,
-  "name": "Currency Converter",
-  "version": "1.0",
-  "description": "Converts currencies on webpages to a user-specified currency.",
-
-  "icons": {
-    "16": "images/pastel16.png",
-    "32": "images/pastel32.png",
-    "48": "images/pastel48.png",
-    "128": "images/pastel128.png"
-  },
-  "action": {
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "images/pastel16.png",
-      "32": "images/pastel32.png"
+    "manifest_version": 3,
+    "name": "Currency Converter",
+    "version": "1.0",
+    "description": "Converts currencies on webpages to a user-specified currency.",
+    "icons": {
+        "16": "images/pastel16.png",
+        "32": "images/pastel32.png",
+        "48": "images/pastel48.png",
+        "128": "images/pastel128.png"
+    },
+    "action": {
+        "default_popup": "index.html",
+        "default_icon": {
+            "16": "images/pastel16.png",
+            "32": "images/pastel32.png"
+        }
+    },
+    "permissions": [
+        "storage",
+        "tabs",
+        "scripting",
+        "sidePanel"
+    ],
+    "background": {
+        "service_worker": "src/background.ts",
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "js": [
+                "src/content.ts"
+            ],
+            "matches": [
+                "<all_urls>"
+            ],
+            "run_at": "document_end"
+        }
+    ],
+    "side_panel": {
+        "default_path": "index.html"
     }
-  },
-  "permissions": [
-    "storage",
-    "tabs",
-    "scripting",
-    "sidePanel"
-  ],
-  "background": {
-    "service_worker": "scripts/background.js"
-  },
-  "content_scripts": [
-    {
-      "js": ["scripts/content.js", "scripts/popup.js", "scripts/helper.js"],
-      "matches": ["<all_urls>"],
-      "type": "module"
-    }
-  ],
-  "side_panel": {
-    "default_path": "popup.html"
-  }
 }
