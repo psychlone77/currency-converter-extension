@@ -1,4 +1,4 @@
-import { replaceTextContent, revertChanges, escapeRegExp, CurrencyOptions } from "./utils";
+import { replaceTextContent, revertChanges, escapeRegExp, type CurrencyOptions } from "./utils";
 
 let globalObserver: MutationObserver | null = null;
 let globalTimer: number | null = null;
@@ -12,7 +12,7 @@ chrome.storage.local.get("extensionEnabled").then((data) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === "extensionToggle") {
     if (message.enabled) {
       startExtension();

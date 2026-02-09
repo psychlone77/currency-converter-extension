@@ -38,7 +38,7 @@ function formatCurrencyText(match: string, currencyOptions: CurrencyOptions): st
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
   });
-  return `🞸${currencyOptions.targetCurrencyPrefix} ${formattedValue}`;
+  return `🞸${currencyOptions.targetCurrencyPrefix} ${formattedValue} `;
 }
 
 export function replaceTextContent(
