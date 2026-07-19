@@ -1,100 +1,221 @@
+import { computeRate } from "./shared/currencies";
+import {
+  getRatesCache,
+  migrateLegacyStorage,
+  setRatesCache,
+} from "./shared/storage";
+import type {
+  ExchangeRateResponse,
+  RatesCache,
+  RatesResponse,
+  RuntimeMessage,
+} from "./shared/types";
+
+const OPEN_ER_API_URL = "https://open.er-api.com/v6/latest/USD";
+const CDN_FALLBACK_URL =
+  "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json";
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+let inFlightFetch: Promise<RatesResponse> | null = null;
+
 chrome.runtime.onInstalled.addListener(async () => {
-  await chrome.storage.sync.set({ targetCurrency: "LKR" });
-  console.log("Default currency is set to LKR");
-
-  await chrome.storage.sync.set({ cdnResponse: null });
-  await chrome.storage.sync.set({ currenciesJSON: null });
-  fetchCurrenciesJSON();
-  fetchExchangeRates();
-  await chrome.storage.local.set({ initialCurrency: "USD" });
-  await chrome.storage.local.set({ initialCurrencyPrefix: "" });
-  await chrome.storage.local.set({ extensionEnabled: true });
+  try {
+    await migrateLegacyStorage();
+    await getOrFetchRates(false);
+  } catch (error) {
+    console.error("ExChangeIt initialization error:", error);
+  }
 });
 
-chrome.storage.onChanged.addListener(async (changes, area) => {
-  console.log("Storage change detected:", changes, area);
-  if (area === "local" && changes.extensionEnabled) {
-    console.log("Extension enabled state changed:", changes.extensionEnabled.newValue);
-    const message = {
-      type: "extensionToggle",
-      enabled: changes.extensionEnabled.newValue,
+function sanitizeRatesMap(
+  rawRates: Record<string, unknown>,
+): Record<string, number> {
+  const normalized: Record<string, number> = { USD: 1 };
+  for (const [key, value] of Object.entries(rawRates)) {
+    const code = key.trim().toUpperCase();
+    if (
+      /^[A-Z]{3}$/.test(code) &&
+      typeof value === "number" &&
+      Number.isFinite(value) &&
+      value > 0
+    ) {
+      normalized[code] = value;
+    }
+  }
+  return normalized;
+}
+
+async function fetchFromPrimary(): Promise<RatesCache> {
+  const response = await fetch(OPEN_ER_API_URL);
+  if (!response.ok) {
+    throw new Error(`Primary API returned HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as {
+    result?: string;
+    rates?: Record<string, unknown>;
+    time_next_update_unix?: number;
+  };
+  if (data.result !== "success" || !data.rates || typeof data.rates !== "object") {
+    throw new Error("Primary API returned an invalid payload");
+  }
+  const rates = sanitizeRatesMap(data.rates);
+  if (Object.keys(rates).length < 10) {
+    throw new Error("Primary API returned insufficient currency codes");
+  }
+  return {
+    base: "USD",
+    rates,
+    fetchedAt: Date.now(),
+    provider: "open-er-api",
+    nextUpdateAt:
+      typeof data.time_next_update_unix === "number"
+        ? data.time_next_update_unix * 1000
+        : undefined,
+  };
+}
+
+async function fetchFromFallback(): Promise<RatesCache> {
+  const response = await fetch(CDN_FALLBACK_URL);
+  if (!response.ok) {
+    throw new Error(`Fallback CDN returned HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as {
+    usd?: Record<string, unknown>;
+  };
+  if (!data.usd || typeof data.usd !== "object") {
+    throw new Error("Fallback CDN returned an invalid payload");
+  }
+  const rates = sanitizeRatesMap(data.usd);
+  if (Object.keys(rates).length < 10) {
+    throw new Error("Fallback CDN returned insufficient currency codes");
+  }
+  return {
+    base: "USD",
+    rates,
+    fetchedAt: Date.now(),
+    provider: "fawazahmed0-cdn",
+  };
+}
+
+function isCacheFresh(cache: RatesCache): boolean {
+  const age = Date.now() - cache.fetchedAt;
+  return age >= 0 && age < CACHE_TTL_MS;
+}
+
+async function fetchRatesWithFallback(): Promise<RatesResponse> {
+  let primaryError = "";
+  try {
+    const cache = await fetchFromPrimary();
+    await setRatesCache(cache);
+    return { ok: true, cache };
+  } catch (error) {
+    primaryError = error instanceof Error ? error.message : String(error);
+    console.warn("Primary rate fetch failed, trying CDN fallback:", primaryError);
+  }
+
+  try {
+    const cache = await fetchFromFallback();
+    await setRatesCache(cache);
+    return { ok: true, cache };
+  } catch (fallbackError) {
+    const fallbackMessage =
+      fallbackError instanceof Error
+        ? fallbackError.message
+        : String(fallbackError);
+    console.error("All rate providers failed:", fallbackMessage);
+    const staleCache = (await getRatesCache()) ?? undefined;
+    return {
+      ok: false,
+      error: `Unable to fetch live rates (${primaryError}; ${fallbackMessage})`,
+      staleCache,
     };
-    try {
-      const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-      const tab = tabs[0];
-      if (tab && tab.id) {
-        // Ensure the tab is ready to receive messages
-        try {
-          const response = await chrome.tabs.sendMessage(tab.id, message);
-          console.log("Response from content.js", response);
-        } catch (e) {
-          console.log("Could not send message to tab (maybe not a content script page):", e);
-        }
-      } else {
-        console.error("No active tab found");
-      }
-    } catch (error) {
-      console.error("Error sending message to tab:", error);
+  }
+}
+
+async function getOrFetchRates(forceRefresh: boolean): Promise<RatesResponse> {
+  if (!forceRefresh) {
+    const cached = await getRatesCache();
+    if (cached && isCacheFresh(cached)) {
+      return { ok: true, cache: cached };
     }
   }
-});
 
-async function fetchCurrenciesJSON() {
-  try {
-    const response = await fetch(
-      "https://openexchangerates.org/api/currencies.json?show_alternative=1",
-    );
-    const data = await response.json();
-    console.log("Fetched currencies", data);
-    chrome.storage.sync.set({ currenciesJSON: data });
-  } catch (e) {
-    console.error("Error fetching currencies:", e);
+  if (!inFlightFetch) {
+    inFlightFetch = fetchRatesWithFallback().finally(() => {
+      inFlightFetch = null;
+    });
   }
+  return inFlightFetch;
 }
 
-async function fetchAndSetExchangeRatesFromAPI() {
-  try {
-    const response = await fetch("https://cdn.moneyconvert.net/api/latest.json");
-    const data = await response.json();
-    console.log("Fetched exchange rates", data);
-    chrome.storage.sync.set({ cdnResponse: data });
-    return data.rates;
-  } catch (e) {
-    console.error("Error fetching exchange rates:", e);
-    return {};
+function isRuntimeMessage(value: unknown): value is RuntimeMessage {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    typeof (value as { type: unknown }).type === "string"
+  );
+}
+
+chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+  if (!isRuntimeMessage(message)) {
+    return false;
   }
-}
 
-async function fetchExchangeRates() {
-  const { cdnResponse } = await chrome.storage.sync.get("cdnResponse");
-  console.log("CDN response", cdnResponse, !!cdnResponse);
-  if (!!cdnResponse && !!cdnResponse?.rates) {
-    const timeDifference = new Date().getTime() - new Date(cdnResponse.lastupdate).getTime();
-    const differenceInHours = timeDifference / (1000 * 60 * 60);
-    console.log("Difference in hours", differenceInHours);
-    if (differenceInHours > 1) {
-      console.log("Fetching exchange rates");
-      return fetchAndSetExchangeRatesFromAPI();
-    } else {
-      return cdnResponse.rates;
-    }
-  }
-  return fetchAndSetExchangeRatesFromAPI();
-}
-
-async function getExchangeRate(targetCurrency: string, initialCurrency: string) {
-  const rates = await fetchExchangeRates();
-  const initialRate = rates[initialCurrency] || 1;
-  const targetRate = rates[targetCurrency] || 1;
-  return targetRate / initialRate;
-}
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === "getExchangeRate") {
-    getExchangeRate(message.targetCurrency, message.initialCurrency).then((rate) =>
-      sendResponse(rate),
-    );
+  if (message.type === "GET_RATES") {
+    getOrFetchRates(Boolean(message.forceRefresh)).then(sendResponse);
     return true;
   }
-  sendResponse("Hello from background.js");
+
+  if (message.type === "GET_EXCHANGE_RATE") {
+    getOrFetchRates(false).then((ratesRes) => {
+      if (ratesRes.ok) {
+        const rate = computeRate(ratesRes.cache.rates, message.from, message.to);
+        if (rate === null) {
+          const response: ExchangeRateResponse = {
+            ok: false,
+            error: `Rate unavailable for ${message.from} → ${message.to}`,
+          };
+          sendResponse(response);
+          return;
+        }
+        const response: ExchangeRateResponse = {
+          ok: true,
+          rate,
+          fetchedAt: ratesRes.cache.fetchedAt,
+          provider: ratesRes.cache.provider,
+        };
+        sendResponse(response);
+        return;
+      }
+
+      if (ratesRes.staleCache) {
+        const staleRate = computeRate(
+          ratesRes.staleCache.rates,
+          message.from,
+          message.to,
+        );
+        if (staleRate !== null) {
+          const response: ExchangeRateResponse = {
+            ok: true,
+            rate: staleRate,
+            fetchedAt: ratesRes.staleCache.fetchedAt,
+            provider: ratesRes.staleCache.provider,
+            stale: true,
+          };
+          sendResponse(response);
+          return;
+        }
+      }
+
+      const response: ExchangeRateResponse = {
+        ok: false,
+        error: ratesRes.error,
+      };
+      sendResponse(response);
+    });
+    return true;
+  }
+
+  return false;
 });
