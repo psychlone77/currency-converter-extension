@@ -1,73 +1,57 @@
-# React + TypeScript + Vite
+# ExChangeIt
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Real-time webpage currency converter for Chrome.**  
+Detects each site's currency automatically, converts prices inline or on hover, and formats tooltips to match the website.
 
-Currently, two official plugins are available:
+![ExChangeIt live currency conversion demo](docs/header-demo.gif)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## Overview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Feature | How It Works |
+| :--- | :--- |
+| **Auto-Detection** | Identifies page currency from commerce metadata, domain ccTLD, locale, and visible price symbols. |
+| **Display Modes** | Switch between **Replace price** (inline swap) or **Underline & hover** (keep original price, convert in tooltip). |
+| **Site-Matched Tooltips** | Inherits the webpage's typography and surface contrast automatically, with an option to fall back to native browser tooltips. |
+| **Per-Site Control** | Override the source currency for a single domain, configure custom prefixes, or pause conversion per website. |
+| **Quick Convert** | Two-way popup calculator with locale number formatting and one-click clipboard copy. |
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Install
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+1. Install dependencies and build the extension:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the generated `dist/` folder.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Quick Guide
+
+| Task | Action |
+| :--- | :--- |
+| **First-time setup** | Follow the 3-step setup on launch to pick your target currency, display mode, and theme, then take the interactive tour. |
+| **Change target currency** | Select a currency in the **To** field, or set a default anytime in **Settings**. |
+| **Fix a specific website** | Switch **Auto** to **Manual** in the top strip to override just the current website without affecting other tabs. |
+| **Pause a site or turn off** | Click **Pause** in the website bar to exclude one domain, or flip the top-right switch to pause globally. |
+| **Customize tooltips & replay** | Open **Settings** to toggle split-element parsing, tooltips, theme preview, or replay the setup and quick tour. |
+
+---
+
+## Development
+
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Start Vite + CRXJS dev build watching changes into `dist/` |
+| `npm test` | Run unit and DOM tests (`Vitest`) |
+| `npm run lint` | Run `ESLint` checks across the repository |
+| `npm run build` | Type-check (`tsc -b`) and build the production bundle |
+
+See [DESIGN.md](DESIGN.md) for the Swiss Editorial design system and [AGENTS.md](AGENTS.md) for architecture and engineering invariants.
